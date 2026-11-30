@@ -217,7 +217,7 @@ workflow reproduced the Baltimore result.
 
 
 ## Comparison of City-Specific Odds Ratios
-```{r p1-08-city-or-plot, fig.width = 9, fig.height = 13}
+```{r p1-08-city-or-plot, fig.width = 8, fig.asp = 1.2}
 city_or_df |>
   mutate(
     city_state = fct_reorder(city_state, OR)
@@ -239,7 +239,7 @@ city_or_df |>
     subtitle = "Male versus female victims, adjusted for age and race",
     x = "City",
     y = "Adjusted odds ratio (95% CI)"
-  )
+  ) +
 
 theme(
   axis.text.y = element_text(size = 9),
@@ -294,6 +294,7 @@ weather_model_df =
 weather_model_df |>
   summarize(
     n_observations = n(),
+    median_prcp = median(prcp),
     mean_tmax = mean(tmax),
     mean_tmin = mean(tmin),
     mean_prcp = mean(prcp)
@@ -309,8 +310,10 @@ tibble(
   knitr::kable()
 ```
 
-The Central Park weather data were obtained from the `p8105.datasets` package 
-and initially contained 2,190 observations and six variables. 
+The weather_df dataset from the p8105.datasets package contains daily weather 
+records from three stations (Central Park, NY; Molokai, HI; and Waterhole, WA) 
+between January 2021 and December 2022, totaling 2,190 observations 
+and six variables. 
 Maximum daily temperature (`tmax`) was treated as the outcome, 
 with minimum daily temperature (`tmin`) and precipitation (`prcp`) included 
 as predictors. After excluding 19 observations with missing values in 
@@ -348,8 +351,10 @@ I fitted a multiple linear regression model using maximum daily temperature
 as the outcome and minimum daily temperature and precipitation as predictors. 
 Holding precipitation constant, a one-unit increase in minimum temperature 
 was associated with an approximately 1.017-unit increase in expected maximum 
-temperature. Holding minimum temperature constant, a one-unit increase 
-in precipitation was associated with an approximately 0.006-unit decrease 
+temperature. Holding minimum temperature constant, a 1°C increase in minimum 
+temperature was associated with an approximately 1.017°C increase in expected 
+maximum temperature. Holding minimum temperature constant, a one-unit (0.1 mm) 
+increase in precipitation was associated with an approximately 0.006°C decrease 
 in expected maximum temperature.
 
 The model had an R-squared of 0.941, indicating that approximately 94.1% of 
@@ -567,6 +572,10 @@ birthweight_df |>
 birthweight_df |>
   count(babysex) |>
   knitr::kable()
+
+birthweight_df |>
+  count(malform) |>
+  knitr::kable()
 ```
 
 The birthweight dataset was imported from a local CSV file and contained 4,342 
@@ -628,6 +637,11 @@ proposed_fit |>
       as.character(round(p.value, 3))
     )
   ) |>
+  knitr::kable(digits = 3)
+
+proposed_fit |>
+  broom::glance() |>
+  select(r.squared, adj.r.squared) |>
   knitr::kable(digits = 3)
 ```
 
@@ -866,3 +880,6 @@ three candidate models. Although the residual diagnostics identified some
 limitations, particularly at lower fitted birthweights, the cross-validation 
 results supported the proposed model as the preferred model for prediction 
 within this dataset.
+
+Claude (Anthropic) was used for code troubleshooting 
+and grammatical correction in this assignment.
